@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3e0a10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bad Bible">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts.css">
+<title>Bad Bible</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#140b0c);--ink:light-dark(#1d1314,#f2e9e7);--mute:light-dark(#6d5d5e,#b9a8a6);
+--line:light-dark(#eadfdd,#3a2526);--card:light-dark(#faf6f5,#1e1213);
+--red:light-dark(#b3141b,#ff6066);--ox:#3e0a10;--gilt:#dcb55c;--chip:light-dark(#f3e9e7,#2a1819)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.ui,nav,button,input,.ref,.toll,.badge,h2,h3{font-family:Inter,system-ui,sans-serif}
+a{color:inherit}
+/* hero */
+header{background:var(--ox);color:#fbefe9;padding-top:max(clamp(28px,4vw,64px),calc(env(safe-area-inset-top,0px) + 16px))}
+html{background:var(--ox)}
+footer{padding-bottom:max(clamp(28px,4vw,64px),calc(env(safe-area-inset-bottom,0px) + 20px))}
+.tip{display:none;background:#5a1119;color:#fbefe9;font:600 15px/1.4 Inter,sans-serif;padding:12px 16px;border-radius:12px;margin:0 0 22px;max-width:40em}
+.tip.on{display:block}
+.tip button{font:inherit;background:none;border:0;color:var(--gilt);min-height:44px;padding:0 4px;cursor:pointer}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+h1{font:400 clamp(64px,11vw,132px)/.95 UnifrakturMaguntia,serif;margin:0;color:var(--gilt)}
+.lede{font-size:clamp(18px,2vw,21px);max-width:34em;margin:18px 0 26px;color:#f3dcd6}
+.stats{display:grid;grid-template-columns:repeat(3,max-content);gap:12px clamp(20px,4vw,34px)}
+.stats span{display:block;max-width:7.5em;line-height:1.3}
+.stats b{display:block;font:800 clamp(32px,4.4vw,46px)/1 Inter,sans-serif;color:#fff}
+.stats span{font:600 14px Inter,sans-serif;color:#e2b9b0}
+svg.book{width:100%;height:auto;display:block}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;padding:8px max(5vw,16px);max-width:1340px;margin:0 auto;white-space:nowrap}
+nav a{flex:none;text-decoration:none;font-size:15px;font-weight:600;padding:10px 14px;border-radius:999px;color:var(--mute)}
+nav a:hover,nav a:focus-visible{background:var(--chip);color:var(--ink)}
+.scroll{overflow-x:auto;scrollbar-width:none}
+@media(max-width:900px){nav{position:static}}
+/* sections */
+h2{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em}
+.intro{color:var(--mute);max-width:46em;margin:0 0 28px}
+/* ranked */
+#ranked{background:var(--card)}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.podium a{display:block;text-decoration:none;background:var(--ox);color:#fbefe9;border-radius:14px;padding:20px 22px 22px}
+.podium .n{font:400 64px/1 UnifrakturMaguntia,serif;color:var(--gilt)}
+.podium h3{font-size:22px;line-height:1.15;margin:8px 0 6px;color:#fff}
+.podium .ref{color:#e2b9b0}.podium .toll{color:#ffb4a8}
+@media(max-width:760px){.podium{grid-template-columns:minmax(0,1fr)}}
+ol.rank{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+@media(max-width:760px){ol.rank{grid-template-columns:minmax(0,1fr)}}
+ol.rank a{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:12px;align-items:baseline;padding:12px 6px;border-top:1px solid var(--line);text-decoration:none;border-radius:6px}
+ol.rank a:hover,ol.rank a:focus-visible{background:var(--chip)}
+ol.rank .n{font:800 26px/1 Inter,sans-serif;color:var(--red);text-align:right}
+ol.rank h3{font-size:17px;line-height:1.3;margin:0}
+.ref{font-size:14px;color:var(--mute);font-weight:600}
+.toll{font-size:14px;color:var(--red);font-weight:600}
+.method{margin-top:26px;font-size:15px;color:var(--mute);max-width:52em}
+/* glossary */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:26px}
+input#q{font:16px Inter,sans-serif;padding:12px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 260px;min-height:46px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:30px}
+.chips button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:0;background:var(--chip);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--red);color:#fff}
+.chips button small{font-size:13px;opacity:.75;margin-left:4px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.cat{margin-bottom:46px}
+.cat>h3{font-size:clamp(24px,3vw,32px);margin:0;letter-spacing:-.01em}
+.cat>p{color:var(--mute);margin:4px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px 18px;scroll-margin-top:80px}
+article h4{font:700 18px/1.25 Inter,sans-serif;margin:0 0 4px}
+article p{margin:8px 0 0;font-size:16.5px}
+.badge{display:inline-block;margin-top:12px;font-size:13px;font-weight:800;color:#fff;background:var(--red);border-radius:999px;padding:3px 10px;text-decoration:none}
+article.flash{animation:fl 1.6s ease-out}
+@keyframes fl{0%{box-shadow:0 0 0 4px var(--red)}100%{box-shadow:0 0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){article.flash{animation:none;outline:3px solid var(--red)}}
+.empty{color:var(--mute);font-family:Inter,sans-serif}
+footer{background:var(--ox);color:#e9cfc8;font-size:15px}
+footer p{max-width:60em;margin:0 0 10px}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap"><p class="tip" id="tip">Install Bad Bible as an app: tap the Share button in Safari, then <b>Add to Home Screen</b>. <button type="button" id="tipx">Dismiss</button></p></div>
+ <div class="wrap hero">
+  <div>
+   <h1>Bad Bible</h1>
+   <p class="lede">The parts of the Bible that aren’t read aloud on Sunday: commanded genocides, slavery rules, how women are treated, contradictions, mistakes and plain silliness. Every entry gives its chapter and verse, so you can check.</p>
+   <div class="stats ui">
+    <div><b>50</b><span>ranked atrocities</span></div>
+    <div><b id="nAll">150+</b><span>glossary entries</span></div>
+    <div><b>9</b><span>categories</span></div>
+   </div>
+  </div>
+  <svg class="book" viewBox="0 0 640 420" role="img" aria-label="An open Bible with several verses marked in red">
+   <ellipse cx="320" cy="392" rx="290" ry="18" fill="#000" opacity=".35"/>
+   <path d="M28 70 Q170 44 314 76 L314 384 Q170 352 28 378Z" fill="#250508"/>
+   <path d="M612 70 Q470 44 326 76 L326 384 Q470 352 612 378Z" fill="#250508"/>
+   <path d="M40 60 Q176 34 318 66 L318 374 Q176 344 40 368Z" fill="#c99a3e"/>
+   <path d="M600 60 Q464 34 322 66 L322 374 Q464 344 600 368Z" fill="#c99a3e"/>
+   <path d="M46 52 Q180 26 318 58 L318 366 Q180 336 46 360Z" fill="#fbf6ee"/>
+   <path d="M594 52 Q460 26 322 58 L322 366 Q460 336 594 360Z" fill="#f1e8da"/>
+   <path d="M300 56 Q312 58 318 58 L318 366 Q312 365 300 362Z" fill="#000" opacity=".08"/>
+   <path d="M322 58 L340 55 L340 362 L322 366Z" fill="#000" opacity=".12"/>
+   <g id="lines" fill="#3a2a2a" opacity=".22"></g>
+   <g font-family="Inter,sans-serif" font-weight="800" font-size="15" fill="#fff">
+    <rect x="76" y="118" width="196" height="16" rx="3" fill="#c4161c"/><text x="82" y="131">Num 31:18</text>
+    <rect x="96" y="214" width="176" height="16" rx="3" fill="#c4161c"/><text x="102" y="227">Deut 22:28–29</text>
+    <rect x="362" y="104" width="188" height="16" rx="3" fill="#c4161c"/><text x="368" y="117">1 Sam 15:3</text>
+    <rect x="362" y="248" width="150" height="16" rx="3" fill="#c4161c"/><text x="368" y="261">Ps 137:9</text>
+    <rect x="96" y="294" width="150" height="16" rx="3" fill="#c4161c"/><text x="102" y="307">Ex 21:21</text>
+   </g>
+   <path d="M318 58 L322 58 L322 400 L312 412 L316 366Z" fill="#c4161c"/>
+  </svg>
+ </div>
+</header>
+
+<nav aria-label="Sections"><div class="scroll">
+ <a href="#ranked">Top 50 most evil</a>
+ <a href="#glossary" data-c="all">Glossary</a>
+ <a href="#glossary" data-c="cruelty">Inhumane</a>
+ <a href="#glossary" data-c="slavery">Slavery</a>
+ <a href="#glossary" data-c="women">Women</a>
+ <a href="#glossary" data-c="contra">Contradictions</a>
+ <a href="#glossary" data-c="errors">Errors</a>
+ <a href="#glossary" data-c="prophecy">Failed prophecies</a>
+ <a href="#glossary" data-c="silly">Silly &amp; outdated</a>
+</div></nav>
+
+<section id="ranked" class="band">
+ <div class="wrap">
+  <h2>The 50 most evil things in the Bible</h2>
+  <p class="intro">Ranked by modern human standards: how many people suffer, how innocent they are (children rank high), and whether God commands, performs or approves it rather than the text merely reporting it. Tap any entry for the full story and verses.</p>
+  <div class="podium" id="podium"></div>
+  <ol class="rank" id="rank" start="4"></ol>
+  <p class="method">The order is a judgement call and you may rank differently. Quotations are from the King James Version; numbering follows English Bibles. Jewish and Christian traditions read many of these passages as historical, symbolic, superseded or describing what not to do, and scholars set them against the norms of the ancient Near East. This page asks a simpler question: how do they read today?</p>
+ </div>
+</section>
+
+<section id="glossary" class="band">
+ <div class="wrap">
+  <h2>Glossary</h2>
+  <p class="intro">Every entry, grouped by what is wrong with it. Search by name, book or word.</p>
+  <div class="tools"><input id="q" type="search" placeholder="Search: slaves, Elisha, Leviticus, contradiction…" aria-label="Search the glossary"></div>
+  <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+  <div id="list"></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">
+  <p>Bad Bible collects passages that are disturbing, contradictory, mistaken or absurd when read with modern eyes. It isn’t a full account of the Bible, which also holds poetry, wisdom and calls for justice and mercy that many people live by.</p>
+  <p>Check any verse in a KJV, NRSV or other translation; wording and verse numbers vary between editions.</p>
+ </div>
+</footer>
+
+<script>
+{
+const CATS=[
+["cruelty","Disgusting & inhumane","Massacres, killings by God and cruelty presented as righteous."],
+["slavery","Slavery","Owning, beating and selling people, regulated rather than banned."],
+["women","Women, sex & marriage","Women as property, rape treated as a property crime, and control of women’s bodies."],
+["law","Brutal laws","Death by stoning or burning for crimes that aren’t crimes today, and mutilation."],
+["bigotry","Bigotry & exclusion","Gay people, disabled people, foreigners and non-believers."],
+["contra","Contradictions","Places where the Bible disagrees with itself."],
+["errors","Errors of science & history","Claims that don’t match what we know about nature or the past."],
+["prophecy","Failed prophecies","Predictions that didn’t come true."],
+["silly","Silly & outdated","Rules and stories that make little sense today."]];
+
+// [id, category, title, reference, text, rank, toll]
+const E=[
+["hell","cruelty","Eternal torment in hell","Matt 25:41, 46; Mark 9:43–48; Rev 14:10–11; 20:15","The wicked and unbelievers go into “everlasting fire”, “where their worm dieth not, and the fire is not quenched”; “the smoke of their torment ascendeth up for ever and ever”. Infinite torture for finite wrongs, including, in many readings, simply not believing (Mark 16:16).",1,"Billions, forever"],
+["flood","cruelty","Noah’s Flood","Gen 6:5–7:23","God says “it repenteth me that I have made them” and drowns every person and land animal on earth except Noah’s family of eight and the animals on the ark. Babies, pregnant women and animals that could not have sinned all die.",2,"All humanity but eight"],
+["midian","cruelty","Midianite massacre and virgin captives","Num 31:7–18, 35","Moses is angry his soldiers spared the women. He orders every boy killed and every woman who has slept with a man, then: “all the women children, that have not known a man by lying with him, keep alive for yourselves.” Verse 35 counts 32,000 girls taken.",3,"32,000 girls taken as spoil"],
+["canaan","cruelty","Genocide of the Canaanites","Deut 20:16–17; 7:2; Josh 10:40","For the cities of the promised land: “thou shalt save alive nothing that breatheth.” “Nor shew mercy unto them.” Joshua then “utterly destroyed all that breathed, as the LORD God of Israel commanded.”",4,"Seven nations"],
+["amalek","cruelty","Slaughter of the Amalekites","1 Sam 15:2–3, 9–33","“Slay both man and woman, infant and suckling, ox and sheep.” Saul spares King Agag and the best livestock, so God rejects him as king for not killing enough. Samuel hacks Agag in pieces himself.",5,"A whole people, babies included"],
+["firstborn","cruelty","Killing Egypt’s firstborn","Ex 12:29–30; 4:21; 9:12; 10:20","God kills every firstborn “from the firstborn of Pharaoh… unto the firstborn of the captive that was in the dungeon”, and the cattle’s firstborn too. Pharaoh had been ready to give in, but God “hardened the heart of Pharaoh” again and again so the plagues could go on.",6,"Every firstborn in Egypt"],
+["chattel","slavery","Slaves for ever","Lev 25:44–46","Israelites may buy slaves from surrounding nations and foreigners living among them: “they shall be your possession… they shall be your bondmen for ever”, handed down to your children as inheritance. Permanent, hereditary ownership of people, given as God’s law.",7,"Generations owned as property"],
+["beating","slavery","Beating slaves is fine if they live a day or two","Ex 21:20–21","If a master beats a slave with a rod and the slave dies on the spot, he is punished. “Notwithstanding, if he continue a day or two, he shall not be punished: for he is his money.”",8,"No penalty if they linger"],
+["rapist","women","A rape victim must marry her rapist","Deut 22:28–29","If a man rapes an unbetrothed virgin and they are found, he pays her father fifty shekels of silver and “she shall be his wife… he may not put her away all his days.” The crime is treated as a loss to her father.",9,"Married to her attacker for life"],
+["concubine","women","The Levite’s concubine and the stolen brides","Judges 19–21","A Levite pushes his concubine out to a mob, who rape her all night. He finds her on the doorstep, cuts her body into twelve pieces and sends them to the tribes. The war that follows ends with Israel wiping out Jabesh-gilead, keeping 400 virgins for the tribe of Benjamin, then letting Benjamin’s men snatch dancing girls at Shiloh.",10,"Hundreds of abducted girls"],
+["jephthah","cruelty","Jephthah sacrifices his daughter","Judges 11:30–39","Jephthah vows to burn as an offering whatever first comes out of his door if God gives him victory. God gives him victory; his only daughter comes out dancing. He “did with her according to his vow.” No one stops it.",11,"His only child"],
+["sodom","cruelty","Sodom and Gomorrah","Gen 18:23–33; 19:24–25","Fire and brimstone “overthrew those cities, and all the plain, and all the inhabitants of the cities”, children and babies included. Abraham bargained God down to sparing the cities for ten righteous people; the children evidently didn’t count.",12,"Whole cities"],
+["revelation","cruelty","The bloodbath of Revelation","Rev 9:15; 14:19–20; 19:17–21","Angels are released “for to slay the third part of men”; blood flows from “the winepress of the wrath of God… unto the horse bridles” for 1,600 furlongs; birds are called to “the supper of the great God” to eat the flesh of “all men, both free and bond, both small and great”.",13,"A third of humanity, then more"],
+["family","law","Stone your own family for worshipping other gods","Deut 13:6–16","If your brother, child, wife or closest friend secretly suggests serving other gods: “thine hand shall be first upon him to put him to death… thou shalt stone him with stones.” A town that turns to other gods is to be destroyed, people and cattle alike.",14,"Your own family"],
+["ezekiel9","cruelty","Ezekiel’s executioners","Ezek 9:4–7","In a vision God sends men with weapons through Jerusalem: “Slay utterly old and young, both maids, and little children, and women… and begin at my sanctuary.” Only those marked on the forehead are spared.",15,"Children and women of a city"],
+["hosea","cruelty","Pregnant women ripped open","Hos 13:16","Samaria’s punishment for rebelling against God: “their infants shall be dashed in pieces, and their women with child shall be ripped up.”",16,"Infants and pregnant women"],
+["isaiah13","cruelty","Babies dashed, wives ravished","Isa 13:15–18","Against Babylon, with God “stirring up” the attackers: “Their children also shall be dashed to pieces before their eyes; their houses shall be spoiled, and their wives ravished… they shall have no pity on the fruit of the womb.”",17,"Children and wives"],
+["psalm137","cruelty","Happy is he who smashes babies","Ps 137:8–9","“Happy shall he be, that taketh and dasheth thy little ones against the stones.” A lament from exile, but still a blessing on whoever kills Babylon’s babies, sung as scripture.",18,"Babylon’s children"],
+["cannibal","cruelty","Parents eating their children","Lev 26:29; Deut 28:53–57; Jer 19:9; 2 Kgs 6:28–29","Among the punishments God promises for disobedience: “ye shall eat the flesh of your sons, and the flesh of your daughters shall ye eat.” Deuteronomy pictures a mother secretly eating her newborn; 2 Kings tells of two mothers agreeing to boil and eat their sons in a siege.",19,"Children, eaten"],
+["captive","women","Taking captive women as wives","Deut 21:10–14","A soldier who sees “a beautiful woman” among the captives may take her home, shave her head, let her mourn her parents for a month, then “go in unto her”. If he tires of her he may let her go, but not sell her, “because thou hast humbled her.”",20,"Women taken in war"],
+["job","cruelty","Job’s children, killed for a test","Job 1:12–19; 2:3; 42:13","God lets Satan test Job by destroying his flocks, his servants and all ten of his children. God admits “thou movedst me against him, to destroy him without cause.” At the end Job is given ten new children, as if the first were replaceable.",21,"Ten children"],
+["davidbaby","cruelty","God kills David’s newborn","2 Sam 12:13–18","David has Uriah killed to cover up his affair with Bathsheba. God forgives David, but “the child also that is born unto thee shall surely die.” The baby sickens for seven days and dies; David goes on reigning.",22,"A newborn baby"],
+["davidwives","women","David’s wives given to be raped","2 Sam 12:11–12; 16:21–22","Also as punishment for David: “I will take thy wives before thine eyes, and give them unto thy neighbour, and he shall lie with thy wives in the sight of this sun.” It comes true when Absalom takes ten of David’s concubines in a tent on the roof “in the sight of all Israel”.",23,"Ten women"],
+["lot","women","Lot offers his daughters to a mob","Gen 19:8, 30–36; 2 Pet 2:7–8","To protect two male guests, Lot offers his virgin daughters to the crowd: “do ye to them as is good in your eyes.” Later his daughters get him drunk and conceive by him. The New Testament still calls him “just Lot… that righteous man”.",24,"Two daughters"],
+["gaydeath","bigotry","Death for gay sex","Lev 20:13","“If a man also lie with mankind, as he lieth with a woman, both of them have committed an abomination: they shall surely be put to death.” Still quoted to defend laws against gay people.",25,"Gay men"],
+["rebellious","law","Stone the rebellious son","Deut 21:18–21","A “stubborn and rebellious son” who won’t obey his parents, “a glutton, and a drunkard”, is brought to the elders, and “all the men of his city shall stone him with stones, that he die.”",26,"Disobedient sons"],
+["witches","law","Kill the witches","Ex 22:18","“Thou shalt not suffer a witch to live.” Quoted in the European and colonial American witch trials, which killed tens of thousands of people, and still cited in witch-hunts today.",27,"Tens of thousands in history"],
+["virginbride","women","Stone the bride who isn’t a virgin","Deut 22:13–21","If a husband says his new wife wasn’t a virgin and her parents can’t produce the “tokens of the damsel’s virginity” (a bloodied cloth), “the men of her city shall stone her with stones that she die.”",28,"New brides"],
+["census","cruelty","Plague over a census God provoked","2 Sam 24:1, 10–15","God, angry with Israel, “moved David against them” to count the people, then punishes the census with a plague that kills 70,000 who had no say in it.",29,"70,000 people"],
+["korah","cruelty","The earth swallows families","Num 16:27–35, 49","When Korah, Dathan and Abiram challenge Moses, the ground opens and swallows them with “their wives, and their sons, and their little children.” Fire kills 250 more. When the people complain, a plague kills 14,700.",30,"Families, children, 14,700 more"],
+["goldencalf","cruelty","Brother kills brother over the golden calf","Ex 32:14, 26–28, 35","After God has already relented, Moses tells the Levites: “slay every man his brother, and every man his companion, and every man his neighbour.” About 3,000 die. Then “the LORD plagued the people.”",31,"About 3,000"],
+["achan","cruelty","Achan’s children stoned and burned","Josh 7:1–26","Achan keeps some loot from Jericho. God lets Israel lose a battle (36 men die), then Achan, “his sons, and his daughters, and his oxen, and his asses, and his sheep” are stoned and burned.",32,"A whole family"],
+["saulsons","cruelty","Seven men hanged to end a famine","2 Sam 21:1–14","God says a famine is punishment for something Saul did. David hands seven of Saul’s sons and grandsons to the Gibeonites, who hang them “before the LORD”. Afterwards “God was intreated for the land.”",33,"Seven innocent descendants"],
+["phinehas","cruelty","Phinehas rewarded for a double killing","Num 25:1–13","God orders Israel’s leaders hanged “before the LORD against the sun”. Phinehas spears an Israelite man and a Midianite woman through together; God ends a plague that has killed 24,000 and rewards him with “an everlasting priesthood; because he was zealous for his God.”",34,"24,000 and two"],
+["isaac","cruelty","God orders Abraham to kill his son","Gen 22:1–12; Heb 11:17","God tells Abraham to offer Isaac as a burnt offering. Abraham ties him to the altar and raises the knife before an angel stops him, and is praised for being willing. The lesson: obedience outranks a child’s life.",35,"A child, nearly"],
+["badstatutes","cruelty","God gave laws “that were not good”","Ezek 20:25–26","God says: “I gave them also statutes that were not good, and judgments whereby they should not live; And I polluted them in their own gifts, in that they caused to pass through the fire all that openeth the womb, that I might make them desolate.”",36,"Firstborn children"],
+["bears","cruelty","Elisha’s bears","2 Kgs 2:23–24","Youths mock the prophet: “Go up, thou bald head.” Elisha “cursed them in the name of the LORD”, and two she-bears “tare forty and two children of them.”",37,"42 young people"],
+["bethshemesh","cruelty","Killed for looking into the ark","1 Sam 6:19","God strikes the men of Beth-shemesh “because they had looked into the ark of the LORD.” The KJV gives 50,070 dead; some modern translations follow manuscripts that say 70.",38,"70 or 50,070"],
+["sticks","law","Stoned for gathering sticks on the Sabbath","Num 15:32–36; Ex 31:14–15","A man is found gathering firewood on the Sabbath. God rules: “The man shall be surely put to death”, and the whole congregation stones him.",39,"One man"],
+["ezra","bigotry","Foreign wives and children sent away","Ezra 10:2–3, 10–44","Ezra has the men of Judah “put away all the wives, and such as are born of them” who were foreign. The list ends: “some of them had wives by whom they had children.”",40,"Mothers and children"],
+["selldaughter","slavery","Selling your daughter","Ex 21:7–11","“If a man sell his daughter to be a maidservant, she shall not go out as the menservants do.” Male Hebrew slaves go free after six years; a sold daughter usually does not.",41,"Daughters"],
+["generational","law","Punishing children for their parents","Ex 20:5; Deut 23:2","God visits “the iniquity of the fathers upon the children unto the third and fourth generation.” A child of a forbidden union “shall not enter into the congregation of the LORD; even to his tenth generation.”",42,"Ten generations"],
+["ham","slavery","The curse of Ham","Gen 9:20–27","Noah gets drunk and lies naked; his son Ham sees him. Noah curses Ham’s son Canaan: “a servant of servants shall he be unto his brethren.” For centuries this was used to justify enslaving Africans.",43,"Used to justify racial slavery"],
+["cursingparents","law","Death for cursing your parents","Lev 20:9; Ex 21:15, 17","“For every one that curseth his father or his mother shall be surely put to death.” Hitting a parent carries death too.",44,"Children"],
+["silentwomen","women","Women must be silent","1 Tim 2:11–15; 1 Cor 14:34–35","“I suffer not a woman to teach, nor to usurp authority over the man, but to be in silence… she shall be saved in childbearing.” “Let your women keep silence in the churches… for it is a shame for women to speak in the church.”",45,"Half of humanity"],
+["ntslaves","slavery","Slaves, obey your masters","Eph 6:5; Col 3:22; Titus 2:9; 1 Tim 6:1; 1 Pet 2:18","“Servants, be obedient to them that are your masters… with fear and trembling”, and not only good masters “but also… the froward” (the harsh). No New Testament writer calls for an end to slavery, and American slaveholders quoted these verses constantly.",46,"Enslaved people"],
+["handoff","law","Cut off her hand","Deut 25:11–12","If two men fight and one’s wife grabs the other man “by the secrets” to rescue her husband, “then thou shalt cut off her hand, thine eye shall not pity her.”",47,"One hand"],
+["disabled","bigotry","Disabled priests kept from the altar","Lev 21:17–23","No priest who is blind, lame, has “a flat nose”, a broken hand or foot, is a dwarf, has a skin disease or damaged testicles may approach the altar, “that he profane not my sanctuaries.”",48,"Disabled people"],
+["uzzah","cruelty","Uzzah killed for steadying the ark","2 Sam 6:6–7","The oxen stumble and Uzzah reaches out to stop the ark falling. “God smote him there for his error; and there he died by the ark of God.”",49,"One helpful man"],
+["ananias","cruelty","Ananias and Sapphira","Acts 5:1–11","A couple sells land and gives the apostles part of the money while claiming it is all. Confronted by Peter, each drops dead on the spot. “And great fear came upon all the church.”",50,"Two people"],
+
+// --- more inhumane
+["nadab","cruelty","Nadab and Abihu burned alive","Lev 10:1–2","Aaron’s sons offer “strange fire” at the altar, “and there went out fire from the LORD, and devoured them.” Aaron is then told not to mourn."],
+["serpents","cruelty","Fiery serpents","Num 21:5–6","The Israelites complain about the food in the desert, so “the LORD sent fiery serpents among the people, and they bit the people; and much people of Israel died.”"],
+["jehu","cruelty","Jehu’s baskets of heads","2 Kgs 10:6–11, 30","Jehu has Ahab’s seventy sons beheaded and their heads piled in baskets at the city gate. God tells him: “thou hast done well in executing that which is right in mine eyes.”"],
+["davidsaws","cruelty","David’s treatment of the conquered","2 Sam 8:2; 12:31","David makes Moabite prisoners lie down and measures them with a cord: two lengths are put to death, one length kept alive. In the KJV he puts the Ammonites “under saws, and under harrows of iron… and made them pass through the brickkiln”; some modern versions read this as forced labour."],
+["sihon","cruelty","“We left none to remain”","Deut 2:33–34; 3:6","Of King Sihon’s and King Og’s cities: “we… utterly destroyed the men, and the women, and the little ones, of every city, we left none to remain.”"],
+["ai","cruelty","The massacre at Ai","Josh 8:24–29","Israel kills every inhabitant of Ai, 12,000 men and women, hangs the king on a tree and burns the city to a heap."],
+["assyrians","cruelty","185,000 killed in a night","2 Kgs 19:35","“The angel of the LORD went out, and smote in the camp of the Assyrians an hundred fourscore and five thousand: and when they arose early in the morning, behold, they were all dead corpses.”"],
+["jezebelkids","cruelty","Killing a false prophet’s children","Rev 2:20–23","Jesus, speaking in Revelation, says of a woman teacher he calls Jezebel: “I will kill her children with death.”"],
+["nopity","cruelty","“I will not pity, nor spare”","Jer 13:14","“I will dash them one against another, even the fathers and the sons together, saith the LORD: I will not pity, nor spare, nor have mercy, but destroy them.”"],
+
+// --- slavery
+["hebrewslave","slavery","Freedom, but your family stays","Ex 21:2–6","A Hebrew slave goes free after six years, but if his master gave him a wife, “the wife and her children shall be her master’s.” To stay with them he must become a slave for life and have his ear pierced with an awl against the door."],
+["stripes","slavery","Jesus’ parable of beaten servants","Luke 12:47–48","In a parable, the servant who knew his lord’s will and didn’t do it “shall be beaten with many stripes”; the one who didn’t know “shall be beaten with few stripes.” Beating slaves is the unremarked backdrop."],
+["onesimus","slavery","Paul sends a runaway slave back","Philemon 1:10–16","Paul sends Onesimus, a runaway slave, back to his master Philemon. He asks Philemon to treat him kindly, but doesn’t tell him to free him. The letter was later cited to support fugitive slave laws."],
+["josephslaves","slavery","Joseph enslaves Egypt","Gen 47:13–25","During a famine Joseph sells grain until the Egyptians run out of money and livestock, then buys their land and their bodies for Pharaoh: “Buy us and our land for bread, and we and our land will be servants unto Pharaoh.” He is the hero of the story."],
+
+// --- women
+["ordeal","women","The bitter water test for adultery","Num 5:11–31","A husband who merely suspects his wife takes her to the priest, who makes her drink holy water mixed with dust. If she is guilty, “her belly shall swell, and her thigh shall rot.” There is no test for husbands."],
+["childbirth","women","Girls make a mother unclean twice as long","Lev 12:2–5","After bearing a son a woman is unclean for 7 days plus 33 of purification; after a daughter, 14 days plus 66."],
+["valuation","women","Women are worth less","Lev 27:3–7","When people are dedicated to God and redeemed for money, a man aged 20 to 60 is valued at 50 shekels, a woman at 30. Girls are worth less than boys at every age."],
+["property","women","Wife listed with the ox and the ass","Ex 20:17","The tenth commandment: “thou shalt not covet thy neighbour’s wife, nor his manservant, nor his maidservant, nor his ox, nor his ass, nor any thing that is thy neighbour’s.”"],
+["divorce","women","Only husbands can divorce","Deut 24:1–4","If a wife “find no favour in his eyes”, a man writes her a bill of divorce and sends her away. No route is given for a wife."],
+["solomon","women","700 wives and 300 concubines","1 Kgs 11:3","Solomon “had seven hundred wives, princesses, and three hundred concubines”. The text objects that they were foreign and led him to other gods, not to the numbers."],
+["sarah","women","Abraham hands his wife over, twice","Gen 12:11–20; 20:2","To save himself, Abraham says Sarah is his sister and lets Pharaoh take her into his house; later he does it again with King Abimelech. God punishes the kings, not Abraham."],
+["hagar","women","Hagar, the surrogate slave","Gen 16:1–4; 21:9–14","Sarah gives her slave Hagar to Abraham to bear a child. Later Sarah demands they be thrown out, and Abraham sends Hagar and her son into the desert with bread and a bottle of water."],
+["weaker","women","Woman made for man","1 Cor 11:3, 7–9; 1 Pet 3:7; Eph 5:22–24","“The head of the woman is the man”; “Neither was the man created for the woman; but the woman for the man”; she is “the weaker vessel”; “wives, submit yourselves unto your own husbands… in every thing.”"],
+["menstruation","women","Periods make everything unclean","Lev 15:19–24; 20:18","A menstruating woman is unclean for seven days and so is anything she sits or lies on, and anyone who touches it. A couple who have sex during her period “shall be cut off from among their people.”"],
+["betrothedrape","women","Stoned for not screaming loud enough","Deut 22:23–27","If an engaged woman is raped in a town, both are stoned, she “because she cried not, being in the city.” If it happens in the countryside she is spared, since no one could have heard her."],
+["priestdaughter","women","Burn the priest’s daughter","Lev 21:9","“The daughter of any priest, if she profane herself by playing the whore… she shall be burnt with fire.”"],
+
+// --- brutal laws
+["blasphemy","law","Stoning for blasphemy","Lev 24:10–16, 23","A man of mixed parentage curses God’s name in a fight. God orders: “he that blasphemeth the name of the LORD, he shall surely be put to death… all the congregation shall certainly stone him”, and they do."],
+["mediums","law","Death for mediums","Lev 20:27","“A man also or woman that hath a familiar spirit, or that is a wizard, shall surely be put to death: they shall stone them with stones.”"],
+["apostasy","law","Death for worshipping other gods","Deut 17:2–5; Ex 22:20","Anyone found serving other gods, “or the sun, or moon”, is to be stoned to death. “He that sacrificeth unto any god, save unto the LORD only, he shall be utterly destroyed.”"],
+["priestly","law","Death for disobeying a priest","Deut 17:12","“The man that will do presumptuously, and will not hearken unto the priest… even that man shall die.”"],
+["adultery","law","Death for adultery","Lev 20:10","“The adulterer and the adulteress shall surely be put to death.”"],
+["bestiality","law","Kill the animal too","Lev 20:15–16","A person who has sex with an animal is put to death, “and ye shall slay the beast.”"],
+["eye","law","Eye for eye, tooth for tooth","Ex 21:23–25; Lev 24:19–20","“Life for life, eye for eye, tooth for tooth, hand for hand, foot for foot, burning for burning, wound for wound.” Bodily mutilation as legal punishment."],
+
+// --- bigotry
+["ntgay","bigotry","Gay people “worthy of death”","Rom 1:26–27, 32; 1 Cor 6:9–10","Paul calls same-sex desire “vile affections” and “against nature”, and lists people who do such things among those “worthy of death”. Those he calls “effeminate” and “abusers of themselves with mankind” “shall not inherit the kingdom of God.”"],
+["eunuch","bigotry","No entry for the injured","Deut 23:1","“He that is wounded in the stones, or hath his privy member cut off, shall not enter into the congregation of the LORD.”"],
+["moabites","bigotry","Ammonites and Moabites banned for ever","Deut 23:3","“An Ammonite or Moabite shall not enter into the congregation of the LORD; even to their tenth generation… for ever.” (The book of Ruth makes a Moabite woman King David’s great-grandmother.)"],
+["blindlame","bigotry","“Hated of David’s soul”","2 Sam 5:8","Taking Jerusalem, David speaks of “the lame and the blind, that are hated of David’s soul”, and a saying arises that they shall not come into the house."],
+["dogs","bigotry","Jesus calls a foreign woman a dog","Mark 7:25–29; Matt 15:22–28","A Greek woman begs Jesus to heal her daughter. He replies: “it is not meet to take the children’s bread, and to cast it unto the dogs.” He helps only after she accepts the insult."],
+["unbelievers","bigotry","Shun and damn unbelievers","Mark 16:16; John 3:18; 2 Cor 6:14; 2 John 1:10","“He that believeth not shall be damned”; he “is condemned already”. “Be ye not unequally yoked together with unbelievers.” Of anyone with the wrong teaching: “receive him not into your house, neither bid him God speed.”"],
+
+// --- contradictions
+["creation","contra","Two creation orders","Gen 1:20–27 vs Gen 2:7, 18–22","Genesis 1: animals first, then man and woman together. Genesis 2: man first, then the animals (made to find him a companion), then woman from his rib."],
+["ark","contra","How many of each animal?","Gen 6:19–20 vs Gen 7:2","First, “two of every sort”. A chapter later: “Of every clean beast thou shalt take to thee by sevens.”"],
+["censuswho","contra","Who made David take the census?","2 Sam 24:1 vs 1 Chr 21:1","Samuel: the LORD “moved David against them”. Chronicles, telling the same story: “Satan stood up against Israel, and provoked David to number Israel.”"],
+["censusnum","contra","Census totals and famine years","2 Sam 24:9, 13 vs 1 Chr 21:5, 12","Israel 800,000 and Judah 500,000, or Israel 1,100,000 and Judah 470,000? And is the threatened famine seven years or three?"],
+["judas","contra","How did Judas die?","Matt 27:3–8 vs Acts 1:18","Matthew: Judas throws back the money and hangs himself; the priests buy a field with it. Acts: Judas buys the field himself and, “falling headlong, he burst asunder in the midst, and all his bowels gushed out.”"],
+["genealogy","contra","Two family trees for Jesus","Matt 1:1–16 vs Luke 3:23–38","Matthew: Joseph’s father is Jacob, and the line runs through Solomon. Luke: Joseph’s father is Heli, and the line runs through Nathan. The names barely overlap between David and Joseph."],
+["tomb","contra","Who found the empty tomb?","Matt 28:1–5; Mark 16:1–5; Luke 24:1–10; John 20:1–12","Mary Magdalene alone, two Marys, three women, or a larger group? Did they meet one angel, a young man, two men, or two angels?"],
+["passover","contra","Which day was Jesus crucified?","Mark 14:12–16 vs John 18:28; 19:14","In Mark, Jesus eats the Passover meal and is crucified the next day. In John he dies on “the preparation of the passover”, before the meal is eaten."],
+["hour","contra","What time was the crucifixion?","Mark 15:25 vs John 19:14–16","Mark: “it was the third hour, and they crucified him.” John: at “about the sixth hour” Jesus is still before Pilate."],
+["lastwords","contra","Jesus’ last words","Mark 15:34; Luke 23:46; John 19:30","“My God, my God, why hast thou forsaken me?” or “Father, into thy hands I commend my spirit” or “It is finished”?"],
+["ascension","contra","When and where did Jesus ascend?","Luke 24:50–51 vs Acts 1:3, 9–12","Luke’s gospel has it on Easter day near Bethany. Acts, by the same author, has it after forty days, at the Mount of Olives."],
+["galilee","contra","Where did the risen Jesus meet the disciples?","Matt 28:7, 16 vs Luke 24:33–36, 49","Matthew: they are sent to Galilee to see him. Luke: he appears in Jerusalem that evening and tells them to stay in the city."],
+["sins","contra","Are children punished for parents’ sins?","Ex 20:5 vs Deut 24:16; Ezek 18:20","Yes, “unto the third and fourth generation.” No: “The son shall not bear the iniquity of the father.”"],
+["repent","contra","Does God change his mind?","Num 23:19; 1 Sam 15:29 vs Gen 6:6; Ex 32:14; 1 Sam 15:35","“God is not a man… that he should repent.” Yet “it repented the LORD that he had made man”, and in 1 Samuel 15 he does not repent (v. 29) and then does (v. 35)."],
+["seegod","contra","Can anyone see God?","Gen 32:30; Ex 33:11 vs Ex 33:20; John 1:18","Jacob: “I have seen God face to face.” Moses speaks with God “face to face”, yet nine verses later: “there shall no man see me, and live.” John: “No man hath seen God at any time.”"],
+["faith","contra","Faith alone, or works?","Rom 3:28; Gal 2:16 vs Jas 2:24","Paul: “a man is justified by faith without the deeds of the law.” James: “by works a man is justified, and not by faith only.”"],
+["tempt","contra","Does God tempt people?","Jas 1:13 vs Gen 22:1","“God cannot be tempted with evil, neither tempteth he any man.” Genesis (KJV): “God did tempt Abraham.”"],
+["evil","contra","Does God create evil?","Isa 45:7 vs 1 John 1:5","“I make peace, and create evil: I the LORD do all these things.” Versus “God is light, and in him is no darkness at all.”"],
+["peace","contra","Peace or a sword?","Matt 5:9 vs Matt 10:34","“Blessed are the peacemakers.” Five chapters later: “I came not to send peace, but a sword.”"],
+["hate","contra","Honour your parents, or hate them?","Ex 20:12 vs Luke 14:26","“Honour thy father and thy mother.” Jesus: “If any man come to me, and hate not his father, and mother, and wife, and children… he cannot be my disciple.”"],
+["witness","contra","Is Jesus’ own testimony true?","John 5:31 vs John 8:14","“If I bear witness of myself, my witness is not true.” Three chapters later: “Though I bear record of myself, yet my record is true.”"],
+["goliath","contra","Who killed Goliath?","1 Sam 17:50 vs 2 Sam 21:19","David, famously. But 2 Samuel says “Elhanan… slew the brother of Goliath”, where “the brother of” is added in italics by the KJV translators; the Hebrew says Elhanan killed Goliath."],
+["ages","contra","How old were the kings?","2 Kgs 8:26 vs 2 Chr 22:2; 2 Kgs 24:8 vs 2 Chr 36:9","Ahaziah began to reign at 22, or 42 (older than his father). Jehoiachin was 18, or 8."],
+["stalls","contra","40,000 stalls or 4,000?","1 Kgs 4:26 vs 2 Chr 9:25","Solomon had “forty thousand stalls of horses”, or “four thousand stalls for horses”."],
+["damascus","contra","Did Paul’s companions hear the voice?","Acts 9:7 vs Acts 22:9","“Hearing a voice, but seeing no man.” Later, Paul retelling it: “they heard not the voice of him that spake to me.”"],
+["staff","contra","Take a staff or not?","Mark 6:8 vs Matt 10:10; Luke 9:3","Mark: take nothing “save a staff only”. Matthew and Luke: take “neither… staves”."],
+["infancy","contra","Egypt or Nazareth?","Matt 2:13–23 vs Luke 2:22, 39","Matthew: the family flees to Egypt and only later settles in Nazareth. Luke: after the 40-day purification at the temple they go straight home to Nazareth."],
+
+// --- errors
+["bats","errors","Bats are birds","Lev 11:13, 19","The list of unclean “fowls” ends with “the lapwing, and the bat.” Bats are mammals."],
+["insects","errors","Four-legged insects","Lev 11:20–23","“All fowls that creep, going upon all four”, which includes locusts and grasshoppers. Insects have six legs."],
+["hare","errors","Rabbits chew the cud","Lev 11:6; Deut 14:7","“The hare, because he cheweth the cud.” Hares aren’t ruminants; they re-eat droppings, which isn’t the same thing."],
+["pi","errors","Pi equals 3","1 Kgs 7:23","Solomon’s bronze basin is “ten cubits from the one brim to the other… and a line of thirty cubits did compass it round about.” A circle 10 across is about 31.4 around."],
+["firmament","errors","A solid dome with water above it","Gen 1:6–8; 7:11","God makes a “firmament” to divide the waters above from the waters below, and the Flood comes when “the windows of heaven were opened.”"],
+["sunorder","errors","Light and plants before the sun","Gen 1:3–19","Day and night exist from day one, plants grow on day three, and the sun and stars aren’t made until day four."],
+["fixedearth","errors","The earth doesn’t move; the sun does","Ps 93:1; 104:5; 1 Chr 16:30; Josh 10:12–13; Eccl 1:5","“The world also is stablished, that it cannot be moved.” Joshua stops the sun, not the earth, and “the sun… hasteth to his place where he arose.”"],
+["stars","errors","Stars falling to earth","Rev 6:13; Matt 24:29","“The stars of heaven fell unto the earth, even as a fig tree casteth her untimely figs.” Stars are suns, many far larger than the earth."],
+["mustard","errors","The smallest seed","Matt 13:31–32","Jesus calls the mustard seed “the least of all seeds” that becomes a tree. Orchid seeds are far smaller, and mustard is a shrub."],
+["jacobsticks","errors","Striped sticks make striped lambs","Gen 30:37–39","Jacob puts peeled, striped rods in front of mating flocks, “and the flocks… brought forth cattle ringstraked, speckled, and spotted.” That isn’t how inheritance works."],
+["young","errors","A young earth","Gen 1; Gen 5; Gen 11","Adding up the genealogies puts creation about 6,000 years ago (Archbishop Ussher’s famous 4004 BC). The earth is about 4.5 billion years old."],
+["lifespans","errors","Living to 969","Gen 5:27","Methuselah lives 969 years; others in the list pass 900. No evidence suggests people ever lived anywhere near that long."],
+["globalflood","errors","A worldwide flood","Gen 7:19–24","Water covers every mountain on earth. Geology shows no such single global flood, and the ark couldn’t hold every land species."],
+["babel","errors","The Tower of Babel","Gen 11:1–9","All languages begin at once when God confuses speech at Babel. Linguists trace languages developing gradually over tens of thousands of years."],
+["exodus","errors","Two million in the desert for forty years","Ex 12:37; Num 1:46","About 600,000 men plus women and children leave Egypt and wander for decades. Most archaeologists find no trace of such a migration in Sinai."],
+["quirinius","errors","Herod and Quirinius","Matt 2:1 vs Luke 2:1–2","Matthew places Jesus’ birth under King Herod, who died about 4 BC. Luke ties it to Quirinius’ census, which happened about AD 6. They can’t both be right."],
+["camels","errors","Camels in Abraham’s day","Gen 12:16; 24:10","Abraham and his servants ride camels, but archaeology dates domesticated camels in the region to about the 10th century BC, centuries after Abraham’s supposed time."],
+["philistines","errors","Philistines too early","Gen 21:32–34; 26:1","Abraham and Isaac deal with Philistines, who arrived in Canaan around 1175 BC, long after the patriarchs’ setting."],
+["daniel","errors","Daniel’s Babylon","Dan 5:2, 11, 31","Belshazzar is called Nebuchadnezzar’s son, but he was the son of Nabonidus. “Darius the Median” takes Babylon, but it was Cyrus of Persia, and no such Darius is known."],
+["demons","errors","Illness caused by demons","Matt 17:15–18; 12:22; Mark 9:17–25","A boy with what sounds like epilepsy (“lunatick, and sore vexed: for ofttimes he falleth into the fire”) is cured by casting out a devil, as are blindness and muteness elsewhere."],
+
+// --- prophecies
+["generation","prophecy","“This generation shall not pass”","Matt 16:28; 24:34; Mark 13:30; Matt 10:23","“There be some standing here, which shall not taste of death, till they see the Son of man coming in his kingdom.” That generation died about 1,900 years ago."],
+["wealive","prophecy","Paul expects to be alive for the end","1 Thess 4:15–17; 1 Cor 7:29; 1 Pet 4:7; Jas 5:8","“We which are alive and remain unto the coming of the Lord…” “The time is short.” “The end of all things is at hand.”"],
+["quickly","prophecy","“I come quickly”","Rev 1:1; 22:7, 20","Revelation describes “things which must shortly come to pass” and ends: “Surely I come quickly.” Nearly two thousand years on."],
+["tyre","prophecy","Tyre will never be rebuilt","Ezek 26:7–14; 29:17–20","Nebuchadnezzar will destroy Tyre and “thou shalt be built no more.” He besieged it for 13 years and failed, which Ezekiel 29 admits. Tyre is a city in Lebanon today."],
+["egypt","prophecy","Egypt empty for forty years","Ezek 29:10–12, 19","Egypt will be “utterly waste and desolate… neither shall it be inhabited forty years”, given to Nebuchadnezzar as wages. That never happened."],
+["damascusruin","prophecy","Damascus a ruinous heap","Isa 17:1","“Damascus is taken away from being a city, and it shall be a ruinous heap.” It is one of the oldest continuously inhabited cities in the world."],
+["jehoiakim","prophecy","No heir for Jehoiakim","Jer 36:30 vs 2 Kgs 24:6","“He shall have none to sit upon the throne of David.” Then “Jehoiachin his son reigned in his stead.”"],
+["josiah","prophecy","Josiah will die in peace","2 Kgs 22:20 vs 23:29","“Thou shalt be gathered into thy grave in peace.” A chapter later Pharaoh Necho kills him at Megiddo."],
+["zedekiah","prophecy","Zedekiah will die in peace","Jer 34:4–5 vs Jer 52:10–11","“Thou shalt not die by the sword: But thou shalt die in peace.” In fact his sons are killed before him, his eyes are put out and he dies in prison."],
+["jonah","prophecy","Three days and three nights","Matt 12:40","Jesus says he’ll be “three days and three nights in the heart of the earth”. Friday evening to Sunday morning is about a day and a half."],
+["nile","prophecy","The Nile will dry up","Isa 19:5–7","“The river shall be wasted and dried up.” It hasn’t."],
+["babylon","prophecy","Babylon never lived in again","Isa 13:19–20; Jer 51:37","Babylon “shall never be inhabited”. People went on living there for centuries afterwards."],
+
+// --- silly
+["fabrics","silly","No mixed fabrics","Lev 19:19; Deut 22:11","“Neither shall a garment mingled of linen and woollen come upon thee.” Same verse: don’t breed different kinds of cattle or sow a field with mixed seed."],
+["shellfish","silly","Shellfish are an abomination","Lev 11:10–12","Anything in the water without fins and scales, including shrimp, lobster and oysters, is “an abomination unto you.” The same word used for gay sex."],
+["pork","silly","No pork","Lev 11:7–8","Pigs are unclean because they don’t chew the cud; “ye shall not eat, and their carcase shall ye not touch.” Goodbye, football."],
+["beards","silly","No trimming beards, no tattoos","Lev 19:27–28","“Ye shall not round the corners of your heads, neither shalt thou mar the corners of thy beard… nor print any marks upon you.”"],
+["hair","silly","Long hair on men is a shame","1 Cor 11:5–6, 14–15","“If a man have long hair, it is a shame unto him.” A woman who prays without covering her head may as well be shaved."],
+["braids","silly","No braids, gold or pearls","1 Tim 2:9","Women should adorn themselves “not with broided hair, or gold, or pearls, or costly array.”"],
+["crossdress","silly","No cross-dressing","Deut 22:5","“The woman shall not wear that which pertaineth unto a man, neither shall a man put on a woman’s garment: for all that do so are abomination.”"],
+["talkingsnake","silly","The talking snake","Gen 3:1–14","A serpent talks Eve into eating fruit; as punishment snakes must crawl and “dust shalt thou eat all the days of thy life.” Snakes don’t eat dust."],
+["donkey","silly","Balaam’s talking donkey","Num 22:21–33","God “opened the mouth of the ass”, which complains to Balaam about being beaten. Balaam answers it as though this were normal."],
+["unicorns","silly","Unicorns, cockatrices and satyrs","Num 23:22; Job 39:9; Isa 11:8; 13:21; 30:6","The KJV mentions unicorns, a cockatrice, satyrs dancing and a “fiery flying serpent”. Most are mistranslations of real animals, but there they are."],
+["nephilim","silly","Angels breed with women, giants result","Gen 6:1–4","“The sons of God saw the daughters of men that they were fair” and had children with them: “There were giants in the earth in those days.”"],
+["saltwife","silly","Lot’s wife becomes salt","Gen 19:26","She looks back at Sodom “and she became a pillar of salt.”"],
+["onan","silly","Onan killed for withdrawing","Gen 38:8–10","Told to father a child with his dead brother’s widow, Onan “spilled it on the ground”, and God killed him for it."],
+["foreskins","silly","A dowry of 200 foreskins","1 Sam 18:25–27","Saul asks for 100 Philistine foreskins as the bride-price for his daughter. David brings 200 and counts them out to the king."],
+["dung","silly","Bread baked on human dung","Ezek 4:12–15","God tells Ezekiel to bake his bread “with dung that cometh out of man”. Ezekiel objects, and God lets him use cow dung instead."],
+["ezekielside","silly","Lie on your side for 390 days","Ezek 4:4–6","Ezekiel must lie on his left side for 390 days, then his right side for 40, one day for each year of Israel’s and Judah’s sin."],
+["isaiahnaked","silly","Isaiah naked for three years","Isa 20:2–3","On God’s orders, Isaiah walks “naked and barefoot three years” as a sign against Egypt."],
+["gomer","silly","Marry a prostitute, God says","Hos 1:2","“Go, take unto thee a wife of whoredoms”, to act out God’s relationship with unfaithful Israel."],
+["foxes","silly","Samson’s flaming foxes","Judges 15:4–5, 15","Samson ties 300 foxes together in pairs by their tails with torches between them and sends them into the Philistines’ wheat. Later he kills 1,000 men with a donkey’s jawbone."],
+["ehud","silly","The king too fat for the dagger","Judges 3:21–22","Ehud stabs King Eglon; “the haft also went in after the blade; and the fat closed upon the blade… and the dirt came out.”"],
+["figtree","silly","Jesus curses a fig tree","Mark 11:12–14, 20–21","Jesus is hungry, finds no figs, and curses the tree so it withers, though “the time of figs was not yet.”"],
+["pigs","silly","Demons into 2,000 pigs","Mark 5:11–13","Jesus sends a man’s demons into a herd of “about two thousand” pigs, which run off a cliff and drown. Hard luck for the pig farmer."],
+["thigh","silly","Swear with your hand under my thigh","Gen 24:2–3; 47:29","Abraham and Jacob make people swear oaths by putting a hand “under my thigh”, likely a polite word for the genitals."],
+["wrestle","silly","Jacob wrestles God and wins","Gen 32:24–30","Jacob wrestles a man all night who turns out to be God, who can’t win and has to dislocate Jacob’s hip."],
+["toilet","silly","Bury your poop because God is walking past","Deut 23:12–14","Soldiers must dig a hole with a paddle and cover their excrement, “For the LORD thy God walketh in the midst of thy camp… that he see no unclean thing in thee.”"],
+["steps","silly","No altar steps, in case of a peek","Ex 20:26; 28:42–43","Altars mustn’t have steps “that thy nakedness be not discovered thereon”, and priests must wear linen breeches."],
+["shoe","silly","Shoe removal and spitting","Deut 25:5–10","If a man won’t marry his dead brother’s widow, she pulls off his shoe, spits in his face, and his family is known as “The house of him that hath his shoe loosed.”"],
+["emission","silly","Unclean after a wet dream","Lev 15:16–18; Deut 23:10–11","A man with a seminal emission must bathe and is unclean “until the even”; in a war camp he must leave the camp for the day."],
+["relics","silly","Magic bones, shadows and hankies","2 Kgs 13:21; Acts 5:15; 19:11–12","A corpse thrown into Elisha’s grave comes back to life on touching his bones. Peter’s shadow heals people, and so do handkerchiefs Paul has touched."],
+["eutychus","silly","Bored to death by a sermon","Acts 20:7–12","Paul preaches until midnight; a young man falls asleep, drops out of a third-floor window and dies. Paul revives him, then keeps talking until dawn."],
+["interest","silly","No interest on loans (except to foreigners)","Deut 23:19–20; Ex 22:25","Charging interest to a fellow Israelite is banned; “Unto a stranger thou mayest lend upon usury.” Every mortgage breaks this."],
+["oil","silly","A secret recipe on pain of exile","Ex 30:31–33","Whoever mixes the holy anointing oil for himself, “or whosoever putteth any of it upon a stranger, shall even be cut off from his people.”"]
+];
+
+const $=i=>document.getElementById(i);
+const catName=Object.fromEntries(CATS.map(c=>[c[0],c[1]]));
+const ranked=E.filter(e=>e[5]).sort((a,b)=>a[5]-b[5]);
+$("nAll").textContent=E.length;
+
+const pod=ranked.slice(0,3).map(e=>`<a href="#e-${e[0]}" data-go="${e[0]}" id="r-${e[0]}"><div class="n">${e[5]}</div><h3>${e[2]}</h3><div class="ref">${e[3]}</div><div class="toll">${e[6]}</div></a>`).join("");
+$("podium").innerHTML=pod;
+$("rank").innerHTML=ranked.slice(3).map(e=>`<li><a href="#e-${e[0]}" data-go="${e[0]}" id="r-${e[0]}"><span class="n">${e[5]}</span><span><h3>${e[2]}</h3><span class="ref">${e[3]}</span> · <span class="toll">${e[6]}</span></span></a></li>`).join("");
+
+let cat="all";
+const count=c=>E.filter(e=>c=="all"||e[1]==c).length;
+function chips(){
+ $("chips").innerHTML=[["all","Everything"],...CATS].map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${c[0]==cat}">${c[1]}<small>${count(c[0])}</small></button>`).join("");
+}
+function card(e){
+ return `<article id="e-${e[0]}"><h4>${e[2]}</h4><div class="ref">${e[3]}</div><p>${e[4]}</p>${e[5]?`<a class="badge" href="#r-${e[0]}">#${e[5]} most evil</a>`:""}</article>`;
+}
+function render(){
+ const q=$("q").value.trim().toLowerCase();
+ const hit=e=>!q||(e[2]+" "+e[3]+" "+e[4]+" "+catName[e[1]]).toLowerCase().includes(q);
+ const html=CATS.filter(c=>cat=="all"||c[0]==cat).map(c=>{
+  const items=E.filter(e=>e[1]==c[0]&&hit(e)).sort((a,b)=>a[2].localeCompare(b[2]));
+  return items.length?`<div class="cat"><h3>${c[1]}</h3><p>${c[2]}</p><div class="grid">${items.map(card).join("")}</div></div>`:"";
+ }).join("");
+ $("list").innerHTML=html||`<p class="empty">Nothing matches “${q.replace(/[&<>"']/g,"")}”.</p>`;
+}
+function setCat(c){cat=c;chips();render();try{localStorage.setItem("bb-cat",c)}catch(_){}}
+try{const s=localStorage.getItem("bb-cat");if(s&&(s=="all"||catName[s]))cat=s}catch(_){}
+chips();render();
+
+$("chips").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)setCat(b.dataset.c)});
+$("q").addEventListener("input",render);
+document.querySelectorAll("nav a[data-c]").forEach(a=>a.addEventListener("click",()=>{$("q").value="";setCat(a.dataset.c)}));
+document.addEventListener("click",ev=>{
+ const a=ev.target.closest("[data-go]");if(!a)return;
+ ev.preventDefault();
+ const id=a.dataset.go;
+ if(!document.getElementById("e-"+id)){$("q").value="";setCat("all")}
+ const el=document.getElementById("e-"+id);
+ el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
+ el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");
+});
+document.addEventListener("click",ev=>{
+ const a=ev.target.closest("a.badge");if(!a)return;
+ ev.preventDefault();document.querySelector(a.getAttribute("href")).scrollIntoView({block:"center"});
+});
+
+// page lines on the book
+const g=$("lines");let s="";
+for(let i=0;i<15;i++){const y=86+i*16;
+ s+=`<rect x="${74+(i%3)*4}" y="${y}" width="${206-(i%4)*12}" height="5" rx="2"/>`;
+ s+=`<rect x="${360}" y="${y-8}" width="${196-(i%5)*10}" height="5" rx="2"/>`;}
+g.innerHTML=s;
+
+// install tip on iPhone Safari, offline cache
+const standalone=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+let tipOff=false;try{tipOff=localStorage.getItem("bb-tip")=="off"}catch(_){}
+if(!standalone&&!tipOff&&/iPhone|iPad|iPod/.test(navigator.userAgent))$("tip").classList.add("on");
+$("tipx").addEventListener("click",()=>{$("tip").classList.remove("on");try{localStorage.setItem("bb-tip","off")}catch(_){}});
+if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
